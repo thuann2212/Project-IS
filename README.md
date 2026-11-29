@@ -56,21 +56,6 @@ All four cryptographic primitives are implemented from scratch in `algorithms/` 
 ## Project Directory Structure
 
 ```text
-├── README.md                        # Project overview, directory guide, and execution instructions
-├── PROJECT_REQUIREMENTS.md          # Official course project specification & SID algorithm mapping
-├── .gitignore                       # Ignore Python bytecode (__pycache__/, *.py[cod]), temp locks, and IDE files
-├── algorithms/                      # Pure-Python first-principles implementations (flat directory)
-│   ├── sha256.py                    # SHA-256 hash function (Merkle–Damgård + Davies–Meyer)
-│   ├── aes128.py                    # AES-128 block cipher (GF(2^8) S-Box, CBC/ECB, PKCS#7)
-│   ├── rsa.py                       # RSA cryptosystem with Miller–Rabin & Garner's CRT acceleration
-│   └── ecdsa.py                     # ECDSA over secp256k1 & Toy Curve E(F_17) with nonce-reuse audit
-├── tests/                           # Standalone automated verification & compliance test suite
-│   └── audit_is_project.py          # End-to-end AST import scan, NIST KATs, and report consistency audit
-└── docs/                            # Four academic reports (8 required sections each)
-    ├── bao_cao_sha256.md            # SHA-256 technical report (8 required sections + t=0,1 trace)
-    ├── bao_cao_aes128.md            # AES-128 technical report (8 required sections + Round 0–1 trace)
-    ├── bao_cao_rsa.md               # RSA technical report (8 required sections + small-prime CRT trace)
-    └── bao_cao_ecdsa.md             # ECDSA technical report (8 required sections + F_17 worked example)
 ├── README.md                           # Project overview, directory guide, and execution instructions
 ├── PROJECT_REQUIREMENTS.md             # Official course project specification & SID algorithm mapping
 ├── .gitignore                          # Ignore Python bytecode (__pycache__/, *.py[cod]), temp locks, and IDE files
