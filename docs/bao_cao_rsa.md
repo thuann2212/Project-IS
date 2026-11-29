@@ -505,7 +505,7 @@ graph TD
    - Normalizes the coefficient $x$ into the canonical residue range $[0, \phi - 1]$ via `x % phi`.
 4. **`is_prime_miller_rabin(n, k=40)`**:
    - Handles edge cases for $n < 2$, $n \in \{2, 3\}$, and even integers.
-   - Performs rapid pre-sieving against the list of the first 168 small odd primes `SMALL_PRIMES` ($3 \le p < 1000$), eliminating over 85% of random composites via trial division before invoking Miller–Rabin.
+   - Performs rapid pre-sieving against the list of the 167 small odd primes `SMALL_PRIMES` ($3 \le p < 1000$), eliminating over 85% of random composites via trial division before invoking Miller–Rabin.
    - Decomposes $n - 1 = 2^s \cdot d$.
    - Runs $k = 40$ rounds of the *Miller–Rabin probabilistic primality test*: uses `secrets.randbelow(n - 3) + 2` to sample cryptographically secure witness bases $a \in [2, n - 2]$ and checks non-trivial square roots of unity modulo $n$.
 5. **`generate_prime(bits)`**:
