@@ -324,17 +324,17 @@ The program [aes128.py](../algorithms/aes128.py) was executed and passed all sta
 | **5. Long Vietnamese Text (CBC & ECB + PKCS#7)** | **247-byte** UTF-8 Vietnamese string (**256 bytes** after PKCS#7 padding = 16 blocks, padded with 9 bytes of `0x09`) | CBC Ciphertext (256B): `ac74bee5bad46b4c...`<br>ECB Ciphertext (256B): `39b51c27cea4ae89...` | CBC decryption + PKCS#7 unpadding recovers all 247 bytes of the original Vietnamese string intact | **100% MATCH** |
 
 ### 8.2. Computational Performance Evaluation Table (AES-128-CBC Benchmark)
-Direct empirical measurements obtained by running `python -X utf8 algorithms/aes128.py` on pure Python 3.12 (averaged over 20 iterations per data size in AES-128-CBC mode with *PKCS#7 padding*):
+Direct empirical measurements obtained by running `python -X utf8 algorithms/aes128.py` on pure Python 3.12.10 (64-bit Windows 11, 13th Gen Intel Core i7-13620H, 15.6 GB RAM; averaged over 20 iterations per data size in AES-128-CBC mode with *PKCS#7 padding*):
 
 | Data Size | Original Byte Count | 128-bit Blocks after PKCS#7 Padding | Avg. Encryption Time (ms) | Avg. Decryption Time (ms) | Encryption Throughput (KB/s) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **100 Bytes** | 100 B | 7 blocks (112 B) | `1.8692 ms` | `3.5740 ms` | `52.25 KB/s` |
-| **1 KB** | 1,024 B | 65 blocks (1,040 B) | `16.8675 ms` | `32.4668 ms` | `59.29 KB/s` |
-| **10 KB** | 10,240 B | 641 blocks (10,256 B) | `167.4027 ms` | `320.7053 ms` | `59.74 KB/s` |
+| **100 Bytes** | 100 B | 7 blocks (112 B) | `1.8287 ms` | `3.5386 ms` | `53.40 KB/s` |
+| **1 KB** | 1,024 B | 65 blocks (1,040 B) | `16.9704 ms` | `32.7768 ms` | `58.93 KB/s` |
+| **10 KB** | 10,240 B | 641 blocks (10,256 B) | `166.5566 ms` | `322.5793 ms` | `60.04 KB/s` |
 
 **Performance Remarks and Analysis**:
-1. **Linearity with Block Count ($\mathcal{O}(N)$)**: For 100B of data, *PKCS#7 padding* appends 12 bytes of `0x0c` to form 7 16-byte blocks; for 1KB (1,024B, divisible by 16), PKCS#7 appends a full 16-byte block of `0x10` to form 65 blocks; for 10KB, it forms 641 blocks. Encryption time is strictly proportional to the block count ($\sim 0.26\text{ ms/block}$), maintaining a steady throughput of **$\sim 59.7\text{ KB/s}$** in pure Python.
-2. **Speed Disparity Between Encryption and Decryption**: Decryption time in pure Python ($\sim 0.50\text{ ms/block}$) is nearly twice as long as encryption time ($\sim 0.26\text{ ms/block}$). This originates directly from the algebraic structure of `InvMixColumns`: whereas `MixColumns` multiplies only by small-coefficient polynomials `{02, 03, 01, 01}`, `InvMixColumns` must multiply all four elements in each row by `{0e, 0b, 0d, 09}` (containing more set bits in binary representation), which doubles the number of multiplications over $GF(2^8)$.
+1. **Linearity with Block Count ($\mathcal{O}(N)$)**: For 100B of data, *PKCS#7 padding* appends 12 bytes of `0x0c` to form 7 16-byte blocks; for 1KB (1,024B, divisible by 16), PKCS#7 appends a full 16-byte block of `0x10` to form 65 blocks; for 10KB, it forms 641 blocks. Encryption time is strictly proportional to the block count ($\sim 0.26\text{ ms/block}$), maintaining a steady throughput of **$\sim 60.0\text{ KB/s}$** in pure Python.
+2. **Speed Disparity Between Encryption and Decryption**: Decryption time in pure Python ($\sim 0.50\text{ ms/block}$) is **$\sim 1.94\times$ slower** than encryption time ($\sim 0.26\text{ ms/block}$). This originates directly from the algebraic structure of `InvMixColumns`: whereas `MixColumns` multiplies only by small-coefficient polynomials `{02, 03, 01, 01}`, `InvMixColumns` must multiply all four elements in each row by `{0e, 0b, 0d, 09}` (containing more set bits in binary representation), which doubles the number of multiplications over $GF(2^8)$.
 
 ### 8.3. Conclusion
 This project has thoroughly completed both the theoretical study and the pure-Python implementation of the symmetric-key cryptographic algorithm **AES-128** *From First Principles* over the finite field $GF(2^8)$, seamlessly integrated with the self-implemented **SHA-256** hash function in [sha256.py](../algorithms/sha256.py) to derive the 128-bit secret key (`70c31dddb87cf9c3fd103a5669346839`) from the student's full name `"Trần Gia Thuận"`. Every step—from the 10-round *KeyExpansion*, the 4 round transformations, and secure *PKCS#7 padding* validation to the CBC/ECB block cipher modes—has been rigorously verified via the *NIST FIPS 197* standard vector, a step-by-step Round 0 – Round 1 manual calculation, and empirical testing on long UTF-8 Vietnamese text with 100% accuracy.

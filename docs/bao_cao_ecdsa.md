@@ -677,23 +677,23 @@ WORKED EXAMPLE WITH SMALL CURVE PARAMETERS (TOY CURVE OVER F_17)
 ---
 
 ### 8.2. Empirical Computational Performance Evaluation (Benchmark Results)
-Benchmarks were measured directly by executing `python -X utf8 algorithms/ecdsa.py` on pure 64-bit Python 3.12, averaged over 30 independent iterations on `secp256k1`:
+Benchmarks were measured directly by executing `python -X utf8 algorithms/ecdsa.py` on pure 64-bit Python 3.12.10 (Windows 11, 13th Gen Intel Core i7-13620H, 15.6 GB RAM), averaged over 30 independent iterations on `secp256k1`:
 
 | Operation | Average Time (ms) | Fastest Time (ms) | Slowest Time (ms) | Throughput (ops/s) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Key Pair Generation (KeyGen)** | **12.21 ms** | 11.52 ms | 14.13 ms | **81.9 ops/s** |
-| **Signature Generation (Sign)** | **12.78 ms** | 11.86 ms | 19.58 ms | **78.3 ops/s** |
-| **Signature Verification (Verify)** | **24.24 ms** | 23.02 ms | 25.90 ms | **41.3 ops/s** |
+| **Key Pair Generation (KeyGen)** | **12.964 ms** | 12.169 ms | 16.866 ms | **77.1 ops/s** |
+| **Signature Generation (Sign)** | **12.997 ms** | 12.261 ms | 14.987 ms | **76.9 ops/s** |
+| **Signature Verification (Verify)** | **25.802 ms** | 24.391 ms | 29.739 ms | **38.8 ops/s** |
 
 #### In-Depth Performance Analysis:
 1. **Execution Time Ratio Between Verification (Verify) and Signing (Sign)**:
-   - Empirical results show that `Verify` ($\approx 24.24 \text{ ms}$) takes approximately **2× longer** than `Sign` ($\approx 12.78 \text{ ms}$).
+   - Empirical results show that `Verify` ($\approx 25.80 \text{ ms}$) takes approximately **1.99× (~2×) longer** than `Sign` ($\approx 13.00 \text{ ms}$).
    - **Computational Explanation**:
      - During signing (`Sign`), the algorithm performs **only 1 scalar multiplication** $R = k \cdot G$.
      - During verification (`Verify`), the algorithm must perform **2 independent scalar multiplications**, $u_1 \cdot G$ and $u_2 \cdot Q$, followed by a point addition $P = (u_1 \cdot G) + (u_2 \cdot Q)$. Because scalar multiplication accounts for over 95% of total elliptic curve computation time, verification naturally takes roughly twice as long as signing.
      *(In heavily optimized C libraries such as `libsecp256k1`, simultaneous multi-scalar multiplication via Straus–Shamir's trick combined with GLV endomorphism reduces verification overhead to roughly 1.3× signing time).*
 2. **Pure Python Throughput**:
-   - Without any C extensions or external cryptographic acceleration libraries, the pure Python implementation still achieves nearly **80 signatures/second**, comfortably meeting the requirements for authentication prototypes, personal cryptocurrency wallets, and medium-scale distributed systems.
+   - Without any C extensions or external cryptographic acceleration libraries, the pure Python implementation still achieves **~77 signatures/second** (`76.9 ops/s`), comfortably meeting the requirements for authentication prototypes, personal cryptocurrency wallets, and medium-scale distributed systems.
 
 ---
 

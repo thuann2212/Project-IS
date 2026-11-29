@@ -537,34 +537,34 @@ graph TD
 ## Section 8. Experimental Benchmarks, Correctness Verification, Computational Performance, and Conclusion
 
 ### 8.1. Empirical Benchmark Measurements
-Experiments were executed directly using `python -X utf8 algorithms/rsa.py` on a 64-bit pure Python 3.12 runtime. The test payload is a diacritic-rich Vietnamese Unicode string comprising **171 characters** (**218 bytes** in UTF-8):
+Experiments were executed directly using `python -X utf8 algorithms/rsa.py` on a 64-bit pure Python 3.12.10 runtime (Windows 11, 13th Gen Intel Core i7-13620H, 15.6 GB RAM). The test payload is a diacritic-rich Vietnamese Unicode string comprising **171 characters** (**218 bytes** in UTF-8):
 > *"Khoa Công nghệ Thông tin - Đồ án An toàn thông tin RSA. Sinh viên: Trần Gia Thuận. Mã hóa chuỗi ký tự tiếng Việt: Bảo mật thông tin là nền tảng của chuyển đổi số quốc gia!"*
 
 Empirical performance measurements (execution times reported in milliseconds – ms):
 
 | Key Size | Key Generation Time | Encryption Time | Standard Decryption Time | CRT Decryption Time | CRT Speedup | Ciphertext Blocks |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **512-bit** ($k = 64\text{ B}$) | 12.26 ms | 0.14 ms | 3.01 ms | **1.29 ms** | **2.33x** | 5 blocks |
-| **1024-bit** ($k = 128\text{ B}$) | 76.98 ms | 0.12 ms | 6.93 ms | **2.47 ms** | **2.81x** | 2 blocks |
-| **2048-bit** ($k = 256\text{ B}$) | 1010.05 ms | 0.17 ms | 22.75 ms | **6.59 ms** | **3.45x** | 1 block |
+| **512-bit** ($k = 64\text{ B}$) | 30.92 ms | 0.16 ms | 3.14 ms | **1.22 ms** | **2.57x** | 5 blocks |
+| **1024-bit** ($k = 128\text{ B}$) | 386.54 ms | 0.12 ms | 6.98 ms | **2.61 ms** | **2.67x** | 2 blocks |
+| **2048-bit** ($k = 256\text{ B}$) | 1329.17 ms | 0.18 ms | 24.56 ms | **7.20 ms** | **3.41x** | 1 block |
 
 ```mermaid
 xychart-beta
     title "Decryption Time Comparison: Standard vs RSA-CRT (ms)"
     x-axis ["512-bit", "1024-bit", "2048-bit"]
-    y-axis "Execution Time (ms)" 0 --> 25
-    bar [3.01, 6.93, 22.75]
-    bar [1.29, 2.47, 6.59]
+    y-axis "Execution Time (ms)" 0 --> 26
+    bar [3.14, 6.98, 24.56]
+    bar [1.22, 2.61, 7.20]
 ```
 
 ### 8.2. Quantitative Analysis and Algorithmic Efficiency Evaluation
 1. **PKCS#1 v1.5 Block Partitioning and Key Generation Scaling**:
    - With a 218-byte UTF-8 plaintext and a minimum 11-byte padding overhead per block: at 512-bit ($64 - 11 = 53\text{ B/block}$), $\lceil 218 / 53 \rceil = 5$ blocks are required; at 1024-bit ($128 - 11 = 117\text{ B/block}$), $\lceil 218 / 117 \rceil = 2$ blocks are required; and at 2048-bit ($256 - 11 = 245\text{ B/block}$), the entire message fits into **1 single block**.
-   - Key generation time increases nonlinearly with key size (from 12.26 ms at 512-bit to 1010.05 ms at 2048-bit) because prime density decreases as $\approx \frac{1}{\ln N}$ and the cost of $O(k^2)$ modular multiplications in each Miller–Rabin round grows, yet key generation still finishes in $\sim 1.01$ seconds in pure Python.
+   - Key generation time increases nonlinearly with key size (from 30.92 ms at 512-bit to 1329.17 ms at 2048-bit) because prime density decreases as $\approx \frac{1}{\ln N}$ and the cost of $O(k^2)$ modular multiplications in each Miller–Rabin round grows, yet key generation still finishes in $\sim 1.33$ seconds in pure Python.
 2. **Encryption Time**:
-   - Encryption executes extremely rapidly across all key sizes ($< 0.2\text{ ms}$), directly demonstrating the efficiency of the Fermat public exponent $e = 65537 = 2^{16} + 1$ (requiring only 16 squarings and 1 multiplication per block).
+   - Encryption executes extremely rapidly across all key sizes ($\le 0.18\text{ ms}$; **$40.0\times$ faster** than 2048-bit CRT decryption), directly demonstrating the efficiency of the Fermat public exponent $e = 65537 = 2^{16} + 1$ (requiring only 16 squarings and 1 multiplication per block).
 3. **Substantial Acceleration from the Chinese Remainder Theorem (RSA-CRT)**:
-   - As the key size grows, the speedup factor achieved by **Garner's CRT recombination** increases markedly (from **2.33x** at 512-bit to **3.45x** at 2048-bit, reducing decryption latency from 22.75 ms down to **6.59 ms**, approaching the theoretical $4.0\times$ ceiling).
+   - As the key size grows, the speedup factor achieved by **Garner's CRT recombination** increases markedly (from **2.57x** at 512-bit to **3.41x** at 2048-bit, reducing decryption latency from 24.56 ms down to **7.20 ms**, approaching the theoretical $4.0\times$ ceiling).
    - In production TLS/PKI servers executing millions of signing and decryption operations daily, RSA-CRT reduces CPU compute consumption by over 70%.
 
 ### 8.3. Integrity and Security Verification

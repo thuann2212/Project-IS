@@ -305,17 +305,17 @@ The program [sha256.py](../algorithms/sha256.py) was executed experimentally and
   - 16-Byte Hex Array: `70 c3 1d dd b8 7c f9 c3 fd 10 3a 56 69 34 68 39`
 
 ### 8.2. Computational Performance Benchmark Table
-Empirical measurements obtained directly when running `python -X utf8 algorithms/sha256.py` on pure Python 3.12 (averaged over 50 runs per data size; absolute timing values may fluctuate slightly depending on CPU clock speed, whereas the linear scaling ratio with block count is invariant):
+Empirical measurements obtained directly when running `python -X utf8 algorithms/sha256.py` on pure Python 3.12.10 (64-bit Windows 11, 13th Gen Intel Core i7-13620H, 15.6 GB RAM; averaged over 50 runs per data size; absolute timing values may fluctuate slightly depending on CPU clock speed, whereas the linear scaling ratio with block count is invariant):
 
 | Data Size | Input Byte Count | Padded 512-bit Blocks ($N$) | Total Compression Rounds ($64 \times N$) | Mean Runtime (ms) | Processing Throughput (KB/s) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **100 Bytes** | 100 B | 2 blocks | 128 rounds | `0.2841 ms` | `343.70 KB/s` |
-| **1 KB** | 1,024 B | 17 blocks | 1,088 rounds | `2.4157 ms` | `413.96 KB/s` |
-| **10 KB** | 10,240 B | 161 blocks | 10,304 rounds | `22.8542 ms` | `437.56 KB/s` |
+| **100 Bytes** | 100 B | 2 blocks | 128 rounds | `0.3033 ms` | `321.96 KB/s` |
+| **1 KB** | 1,024 B | 17 blocks | 1,088 rounds | `2.4767 ms` | `403.77 KB/s` |
+| **10 KB** | 10,240 B | 161 blocks | 10,304 rounds | `23.8556 ms` | `419.19 KB/s` |
 
 **Performance Analysis**:
 - For 100-Byte data, after appending 1 `0x80` byte and 8 length bytes ($100 + 9 = 109 > 64$), the message exceeds one 64-byte block and therefore must be split into **2 512-bit blocks**. Similarly, 1 KB ($1024$ bytes, a multiple of 64) requires 1 dedicated padding block, resulting in $16 + 1 = 17$ blocks; 10 KB ($10240$ bytes) yields $160 + 1 = 161$ blocks.
-- Execution time grows strictly linearly with the block count $N$ ($\mathcal{O}(N)$): on average, each 512-bit block takes roughly $0.142\text{ ms}$ on the pure Python interpreter, achieving a steady throughput around $\sim 438\text{ KB/s}$ as the data size grows.
+- Execution time grows strictly linearly with the block count $N$ ($\mathcal{O}(N)$): on average, each 512-bit block takes roughly $0.15\text{ ms}$ ($\approx 0.148\text{ ms}$) on the pure Python interpreter, achieving a steady throughput around $\sim 419\text{ KB/s}$ as the data size grows.
 
 ### 8.3. Conclusion
 This project has successfully constructed the **SHA-256** cryptographic hash algorithm in pure Python from *First Principles* (self-generating constants from the square roots and cube roots of prime numbers, implementing all 32-bit bitwise operations with strict boundary validation, applying Merkle–Damgård bit padding, and executing the 64-step Davies–Meyer compression loop). Test results match the **NIST FIPS 180-4** standard identically across empty-string, single-block, and boundary multi-block vectors, while accurately supplying the 128-bit key (`70c31dddb87cf9c3fd103a5669346839`) derived from the student name `"Trần Gia Thuận"` to the symmetric encryption module [aes128.py](../algorithms/aes128.py) and serving as the foundational hash function for the digital signature module [ecdsa.py](../algorithms/ecdsa.py).
